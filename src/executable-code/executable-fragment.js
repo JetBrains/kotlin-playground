@@ -57,6 +57,20 @@ const SELECTORS = {
   LABEL: 'label',
 };
 
+function getEditorMode(mode) {
+  if (mode !== 'text/x-kotlin') return mode;
+
+  const kotlin = CodeMirror.resolveMode(mode);
+  return {
+    ...kotlin,
+    hooks: {
+      ...kotlin.hooks,
+      // Consume both range dots before the second can start a decimal.
+      '.': (stream) => (stream.eat('.') ? 'operator' : false),
+    },
+  };
+}
+
 export default class ExecutableFragment extends ExecutableCodeTemplate {
   static render(element, options = {}) {
     const instance = Monkberry.render(ExecutableFragment, element, {
@@ -634,7 +648,7 @@ export default class ExecutableFragment extends ExecutableCodeTemplate {
     const codemirrorOptions = {
       readOnly: readOnly,
       lineNumbers: false,
-      mode: options.mode,
+      mode: getEditorMode(options.mode),
       theme: options.theme,
       matchBrackets: options.matchBrackets,
       scrollbarStyle: options.scrollbarStyle || 'overlay',

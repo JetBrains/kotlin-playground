@@ -39,6 +39,26 @@ test.describe('basics', () => {
     await checkScreenshot(page.locator('body'), 'initial view is correct');
   });
 
+  test('Kotlin range dots stay outside number literals', async ({ page }) => {
+    await gotoHtmlWidget(
+      page,
+      { selector: 'code' },
+      `<code>for (i in 1..10) println(0.5)
+for (i in 2..&lt;20) println(.5)</code>`,
+    );
+
+    const code = page.locator(WIDGET_SELECTOR).locator('.CodeMirror-code');
+    await expect(code.locator('.cm-operator')).toContainText(['..', '..']);
+    await expect(code.locator('.cm-number')).toHaveText([
+      '1',
+      '10',
+      '0.5',
+      '2',
+      '20',
+      '.5',
+    ]);
+  });
+
   test('simple usage', async ({ page }) => {
     await gotoHtmlWidget(
       page,
