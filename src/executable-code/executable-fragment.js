@@ -774,9 +774,20 @@ export default class ExecutableFragment extends ExecutableCodeTemplate {
      */
     this.codemirror.setOption('hintOptions', { hint });
 
+    const indentWithSpaces = (cm) => {
+      const width = cm.getOption('indentUnit');
+      if (!Number.isInteger(width) || width < 1) return CodeMirror.Pass;
+      if (cm.somethingSelected()) {
+        cm.execCommand('indentMore');
+      } else {
+        cm.replaceSelection(' '.repeat(width), 'end', '+input');
+      }
+    };
+
     if (window.navigator.appVersion.indexOf(MAC) !== -1) {
       this.codemirror.setOption('extraKeys', {
         'Cmd-Alt-L': 'indentAuto',
+        Tab: indentWithSpaces,
         'Shift-Tab': 'indentLess',
         'Ctrl-/': 'toggleComment',
         'Cmd-[': false,
@@ -788,6 +799,7 @@ export default class ExecutableFragment extends ExecutableCodeTemplate {
     } else {
       this.codemirror.setOption('extraKeys', {
         'Ctrl-Alt-L': 'indentAuto',
+        Tab: indentWithSpaces,
         'Shift-Tab': 'indentLess',
         'Ctrl-/': 'toggleComment',
         'Ctrl-[': false,
