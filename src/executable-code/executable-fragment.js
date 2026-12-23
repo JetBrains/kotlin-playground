@@ -32,6 +32,7 @@ import { fetch } from 'whatwg-fetch';
 import { API_URLS } from '../config';
 
 const IMPORT_NAME = 'import';
+const NO_OUTPUT = 'No output';
 const KEY_CODES = {
   R: 82,
   F9: 120,
@@ -381,6 +382,13 @@ export default class ExecutableFragment extends ExecutableCodeTemplate {
       ).then(
         (state) => {
           state.waitingForOutput = false;
+          if (
+            targetPlatform === TargetPlatforms.JAVA &&
+            !state.output &&
+            !state.exception
+          ) {
+            state.output = NO_OUTPUT;
+          }
           if (state.output || state.exception) {
             state.openConsole = true;
           } else {
@@ -457,9 +465,13 @@ export default class ExecutableFragment extends ExecutableCodeTemplate {
                   state.openConsole = true;
                 }
 
-                if (output) {
+                const silentRun =
+                  !output &&
+                  (targetPlatform === TargetPlatforms.JS ||
+                    targetPlatform === TargetPlatforms.WASM);
+                if (output || silentRun) {
                   state.openConsole = true;
-                  state.output = output;
+                  state.output = output || NO_OUTPUT;
                 } else {
                   state.output = '';
                   if (onCloseConsole) onCloseConsole();
@@ -467,6 +479,7 @@ export default class ExecutableFragment extends ExecutableCodeTemplate {
 
                 if (
                   onOpenConsole &&
+                  !silentRun &&
                   originState !== state.openConsole &&
                   state.openConsole === true
                 )
