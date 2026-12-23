@@ -657,6 +657,14 @@ export default class ExecutableFragment extends ExecutableCodeTemplate {
     // don't need to create additional editor options in readonly mode.
     if (readOnly) return;
 
+    if (options.mode === 'text/x-kotlin') {
+      this.codemirror.setOption('autoCloseBrackets', {
+        ...this.codemirror.getMode().closeBrackets,
+        override: true,
+        explode: '[]{}()',
+      });
+    }
+
     /**
      * Show highlight for extraKey Ctrl+Alt+H/Cmd+Option+H
      */
